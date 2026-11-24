@@ -10,7 +10,7 @@ const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8
 
 function harness(record={id:'original',kind:'cartridge',brand:'Example',model:'Original',aliases:['OEM'],specs:{mass_g:5,unusual:'historical'},fit:[{target:'other',level:'listed',note:'conditional'}],claims:[{value:'Original claim',source:'archive'}],source:'archive',source_url:'https://example.com/original',source_page:28,confidence:'listed',notes:'Original notes',extra:'preserve'}){
   const storage=new Map();
-  const context=vm.createContext({crypto:webcrypto,TextEncoder,Uint8Array,record,storage,alert:()=>{},localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}});
+  const context=vm.createContext({crypto:webcrypto,TextEncoder,Uint8Array,AbortSignal,record,storage,alert:()=>{},localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}});
   vm.runInContext(`const enc=value=>String(value??'');const labels={cartridge:'Cartridge',stylus:'Stylus',tonearm:'Tonearm',turntable:'Turntable'};const localKey='stylus-atlas-local-v1';let imported=[];let current=record;function byId(){return current}function refresh(){current=imported.find(item=>item.id===record.id)||record}`,context);
   vm.runInContext(app.slice(app.indexOf('const editAuthKey='),app.indexOf('// Security controls match')),context);
   vm.runInContext(app.split('\n').find(line=>line.startsWith('function store(')),context);
@@ -69,4 +69,33 @@ test('invalid specifications and storage failure do not change the working recor
 
 test('iteration carry follows the project rule',()=>{
   assert.equal(nextVersion('1.2.8'),'1.2.9');assert.equal(nextVersion('1.2.9'),'1.3.0');assert.equal(nextVersion('1.3.0'),'1.3.1');
+});
+
+test('enrolled settings cannot change offline or overwrite a different server credential',async()=>{
+  const h=harness();h.storage.set('stylus-atlas-recovery-id-v1','a'.repeat(64));
+  const values=new Map([['password','0000'],['newPassword','new-secret'],['repeatPassword','new-secret'],['email','changed@example.test']]);
+  h.context.fetch=async()=>{throw Error('offline')};h.context.editSecuritySettings();
+  await assert.rejects(h.context.save(values),/online connection/);assert.equal(h.storage.get('stylus-atlas-edit-auth-v1'),undefined);
+  h.context.fetch=async()=>({ok:false,json:async()=>({error:'Recovery settings differ'})});
+  await assert.rejects(h.context.save(values),/settings differ/);assert.equal(h.storage.get('stylus-atlas-edit-auth-v1'),undefined);
+});
+
+test('emailed reset checks browser identity and keeps local catalogue overrides',async()=>{
+  const h=harness(),status={textContent:''},id='a'.repeat(64),token='b'.repeat(64);
+  h.context.$=()=>status;h.context.view=()=>{};h.storage.set('stylus-atlas-recovery-id-v1',id);
+  h.storage.set('stylus-atlas-local-v1','[{"id":"keep-me"}]');
+  let requests=0;
+  h.context.fetch=async(url,options)=>{
+    requests++;assert.equal(url,'./api/edit-recovery.php');assert.equal(options.method,'POST');assert.equal(options.cache,'no-store');
+    const body=JSON.parse(options.body);assert.equal(body.token,token);assert.equal(body.id,id);assert.equal(body.action,'complete');
+    return {ok:true,json:async()=>({auth:JSON.parse(h.run('JSON.stringify(initialEditAuth)'))})};
+  };
+  await h.context.openEmailReset('#edit-reset='+'0'.repeat(64)+'.'+token);
+  assert.match(status.textContent,/browser\/profile/);assert.equal(requests,0);
+  const key=require('node:crypto').createHash('sha256').update(id).digest('hex');
+  await h.context.openEmailReset('#edit-reset='+key+'.'+token);
+  await assert.rejects(h.context.save(new Map([['newPassword','new-secret'],['repeatPassword','other-secret']])),/do not match/);assert.equal(requests,0);
+  await h.context.save(new Map([['newPassword','new-secret'],['repeatPassword','new-secret']]));
+  assert.equal(requests,1);assert.equal(h.storage.get('stylus-atlas-local-v1'),'[{"id":"keep-me"}]');
+  assert.match(status.textContent,/records have been kept/);
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 — PHP password-reset email support (2026-11-24)
+- Connected the existing local editing settings to an optional same-origin PHP `mail()` reset service. Added reset-email controls and browser-bound reset forms without changing catalogue records, CSV schemas or script loading.
+- Added private server storage, hashed 15-minute single-use tokens, atomic locking, origin/content-type checks, mail/header validation, bounded registration/mail/password requests, and authenticated recovery-email/password synchronization. Static/offline item editing remains available; enrolled credential changes require an online connection.
+- Build output now includes `api/edit-recovery.php`; documented host environment, sender and private-directory setup. No host was configured, no site deployed and no external email sent.
+- Added PHP logic and HTTP/mail tests with a localhost-only sink, plus optional isolated Chrome reset-flow checks. Existing item IDs, specifications, compatibility, provenance and local storage data remain intact.
+
 ## 1.2.2 — Password-protected individual editing (2026-11-24)
 - Added item editing for every supported record type, stored as local overrides with stable IDs, original fit relationships, source claims and additional metadata retained; bundled data and CSV schemas are unchanged.
 - Added local salted PBKDF2-HMAC-SHA-256 password verification (600,000 iterations), initial password 0000, and password-protected changes to the recovery email (initially contact@sebastiaan.com.au). Import, creation and clearing overrides also require the password. Failed storage writes leave the working collection intact.

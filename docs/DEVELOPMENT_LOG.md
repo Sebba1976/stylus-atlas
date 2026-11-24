@@ -1,5 +1,17 @@
 # Stylus Atlas development log
 
+## v1.2.3 — 24 November 2026
+
+Added optional PHP mail-based editing-password recovery in response to the hosting clarification. Main files: app.js (recovery enrollment, mail requests, online settings synchronization, browser-bound reset forms), api/edit-recovery.php (private state, authenticated settings, expiring single-use tokens, rate limits and PHP mail), scripts/build-static.cjs (include endpoint). Updated version markers once through version:next, PHP hosting guidance, project map, README and changelog. Catalogue files, original sources and CSV schemas are unchanged; no catalogue migration is needed.
+
+Each browser enrolls its existing credentials under a random recovery identity. Hashes and email are copied to private server storage; catalogue records are not uploaded. Existing local credentials are not overwritten during enrollment. Password/email changes synchronize only after verifying the current password. Reset completion is bound to the original browser identity, and only changes that browser's credentials. Item edits continue offline; enrolled credential changes require a connection. Server/browser saves cannot form one atomic transaction: if interrupted, use recovery to the last server-saved email to resynchronize. Clearing browser data removes its recovery identity, so export local records before any manual browser reset.
+
+Required deployment settings: STYLUS_ATLAS_PUBLIC_URL, STYLUS_ATLAS_MAIL_FROM and STYLUS_ATLAS_PRIVATE_DIR outside the full web root, plus a working PHP mail transport. The configured URL prevents Host-header poisoning. No live server/domain/sender has been configured and no external email was sent; mail acceptance is not confirmed delivery. The existing local UI lock remains bypassable by browser/developer access. See docs/PHP_EMAIL_SETUP.md for limits and operational details.
+
+Verification: all 14 npm run check tests passed with PHP 8.4.28 available, including PHP syntax/hash parity, expired/reused tokens, authenticated settings, rate limits and HTTP requests through a localhost-only SMTP sink using PHP mail(). Optional isolated Chrome checks passed email/password changes, actual generated reset-link consumption, local-record preservation, rejection of the old password and reused/wrong-browser links, same-document fragment handling and offline edit/settings behaviour with no page errors. npm run build passed and included nine original PWA assets plus the PHP endpoint. git diff --check passed. Production SMTP delivery, HTTPS hosting, installation and deployed service-worker upgrade remain unverified. Portable PHP and Playwright used for validation stayed in the system temporary directory; no project runtime dependencies were added.
+
+Rollback: git revert the PHP recovery feature commit, then rebuild/redeploy the previous app. Preserve private server state and browser records separately; do not clear site storage or restore catalogue data from Git over user records. The DOCX release record remains unchanged because no release/deployment was requested.
+
 ## v1.2.2 — 24 November 2026
 
 Added password-protected single-item local editing and password/recovery-email settings, retaining the existing static script loading model, catalogue IDs, specifications, links, claims and CSV schema. Local overrides retain the original bundled record for reset. Password settings use a separate browser storage key; no record migration is required. The agreed initial password is 0000 and recovery address is contact@sebastiaan.com.au.

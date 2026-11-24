@@ -1,7 +1,7 @@
 (()=>{'use strict';
 // Application iteration displayed in the reference workbench.
 
-const APP_VERSION='1.2.2';
+const APP_VERSION='1.2.3';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], enc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localKey='stylus-atlas-local-v1';let imported=[];try{const x=JSON.parse(localStorage.getItem(localKey)||'[]');if(Array.isArray(x))imported=x}catch{}
 const getRecords=()=>{const by=new Map(window.ATLAS_RECORDS.map(r=>[r.id,r]));for(const r of imported)by.set(r.id,r);return [...by.values()]};let records=getRecords(),kind='all',active=null;
@@ -28,6 +28,70 @@ $('#sourceCards').innerHTML=window.ATLAS_SOURCES.map(s=>`<article class="sourcec
 
 const editAuthKey='stylus-atlas-edit-auth-v1';
 const initialEditAuth={email:'contact@sebastiaan.com.au',salt:'b0b535c65863fa8fe9b95f1b95c8ab65',hash:'ead4afcabd63227efb06caff6756400fcddd5a4568ad98e59f8d3ff4e2d005ed',iterations:600000};
+const recoveryIdKey='stylus-atlas-recovery-id-v1';
+let recoveryAvailable=false;
+
+// Only the optional same-origin PHP endpoint receives recovery credentials.
+
+async function recoveryRequest(action,values={}){
+  let response;
+  try{response=await fetch('./api/edit-recovery.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...values}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)})}
+  catch{throw Error('Email recovery requires an online connection to the configured PHP host.')}
+  let result;try{result=await response.json()}catch{throw Error('Email recovery is unavailable on this host. Local editing still works.')}
+  if(!response.ok||result.error)throw Error(result.error||'Email recovery is unavailable.');
+  return result;
+}
+
+async function registerRecovery(auth){
+  let id=localStorage.getItem(recoveryIdKey);
+  if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');localStorage.setItem(recoveryIdKey,id)}
+  await recoveryRequest('register',{id,auth});return id;
+}
+
+async function requestEmailReset(){
+  if(!localStorage.getItem(recoveryIdKey)){
+    await recoveryRequest('status');await registerRecovery(editAuth());
+  }
+  const result=await recoveryRequest('request',{id:localStorage.getItem(recoveryIdKey)});
+  return result.message;
+}
+
+// Reset fragments are removed immediately and are valid only in the enrolled browser.
+
+async function openEmailReset(fragment){
+  try{
+    const match=/^#edit-reset=([a-f0-9]{64})\.([a-f0-9]{64})$/.exec(fragment);
+    if(!match)throw Error('Invalid password-reset link.');
+    const id=localStorage.getItem(recoveryIdKey);
+    if(!id)throw Error('Open this reset link in the browser/profile where it was requested.');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
+    const key=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    if(key!==match[1])throw Error('Open this reset link in the browser/profile where it was requested.');
+    editDialog('Reset editing password',`<p class="hint">Choose a new editing password. Your catalogue records will be kept.</p><label>New password<input name="newPassword" type="password" minlength="4" autocomplete="new-password" required></label><label>Repeat new password<input name="repeatPassword" type="password" autocomplete="new-password" required></label>`,async data=>{
+      const password=data.get('newPassword');
+      if(password.length<4)throw Error('Use at least 4 characters.');
+      if(password!==data.get('repeatPassword'))throw Error('New passwords do not match.');
+      // Check browser storage before consuming the server's single-use token.
+      localStorage.setItem(editAuthKey,JSON.stringify(editAuth()));
+      const result=await recoveryRequest('complete',{id,token:match[2],password});
+      localStorage.setItem(editAuthKey,JSON.stringify(result.auth));
+      $('#recoveryStatus').textContent='Editing password reset. Your local records have been kept.';
+      view('manage');
+    });
+  }catch(error){$('#recoveryStatus').textContent=error.message;view('manage')}
+}
+
+async function initialiseEmailRecovery(){
+  const fragment=location.hash.startsWith('#edit-reset=')?location.hash:'';
+  if(fragment)history.replaceState(null,'',location.pathname+location.search);
+  try{
+    await recoveryRequest('status');recoveryAvailable=true;
+    $('#emailReset').disabled=false;
+    await registerRecovery(editAuth());
+    $('#recoveryStatus').textContent='Email recovery is ready for this browser. Reset links expire after 15 minutes; open them in this browser/profile.';
+  }catch(error){$('#recoveryStatus').textContent=error.message}
+  if(fragment)await openEmailReset(fragment);
+}
 
 function editAuth(){
   const saved=localStorage.getItem(editAuthKey);
@@ -62,6 +126,13 @@ function editDialog(title,content,onSave){
   dialog.setAttribute('aria-labelledby','editDialogTitle');document.body.append(dialog);
   const form=dialog.querySelector('form'),submit=form.querySelector('[type="submit"]');
   dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  const recoveryButton=dialog.querySelector('[data-email-reset]');
+  if(recoveryButton)recoveryButton.onclick=async()=>{
+    recoveryButton.disabled=true;
+    try{dialog.querySelector('[role="status"]').textContent=await requestEmailReset()}
+    catch(error){dialog.querySelector('[role="status"]').textContent=error.message}
+    finally{recoveryButton.disabled=false}
+  };
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   form.onsubmit=async event=>{
     event.preventDefault();if(submit.disabled)return;submit.disabled=true;
@@ -75,7 +146,7 @@ function editDialog(title,content,onSave){
   dialog.showModal();return dialog;
 }
 
-const passwordControl='<label>Current editing password<input name="password" type="password" autocomplete="current-password" required></label>';
+const passwordControl='<label>Current editing password<input name="password" type="password" autocomplete="current-password" required></label><button class="secondary" type="button" data-email-reset>Forgot password? Email reset link</button>';
 
 function authoriseEdit(){
   return new Promise(resolve=>{
@@ -115,7 +186,7 @@ function editSecuritySettings(){
       <label>New password (optional, at least 4 characters)<input type="password" name="newPassword" minlength="4" autocomplete="new-password"></label>
       <label>Repeat new password<input type="password" name="repeatPassword" autocomplete="new-password"></label>
       <label>Recovery email<input type="email" name="email" value="${enc(auth.email)}" required></label>
-      <p class="hint">These settings apply to this browser only. Email recovery is unavailable until a secure email-reset service is connected.</p>`,async data=>{
+      <p class="hint">These settings apply to this browser only. When email recovery is connected, password and email changes must also be saved online.</p>`,async data=>{
         const current=await verifyEditPassword(data.get('password'));
         if(JSON.stringify(current)!==JSON.stringify(auth))throw Error('Settings changed. Close and reopen this form.');
         const password=data.get('newPassword');
@@ -124,6 +195,10 @@ function editSecuritySettings(){
         const next={...current,email:data.get('email').trim()};
         if(password){next.salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');next.hash=await passwordHash(password,next.salt)}
         if(JSON.stringify(editAuth())!==JSON.stringify(current))throw Error('Settings changed in another tab. Please try again.');
+        if(recoveryAvailable||localStorage.getItem(recoveryIdKey)){
+          const id=await registerRecovery(current);
+          await recoveryRequest('settings',{id,password:data.get('password'),auth:next});
+        }
         localStorage.setItem(editAuthKey,JSON.stringify(next));
       });
   }catch(error){alert(error.message)}
@@ -132,8 +207,21 @@ function editSecuritySettings(){
 // Security controls match the existing Data & import panel styling.
 
 const securityPanel=document.createElement('div');securityPanel.className='panel';securityPanel.id='editSecurity';
-securityPanel.innerHTML='<h2>Editing security</h2><p>Editing uses a password on this device. The initial password is 0000; change it using the button below. Local browser access can bypass this lock.</p><div class="actions"><button class="secondary" id="editSecuritySettings">Change password / recovery email</button><button class="secondary" disabled>Email reset link (not configured)</button></div><p class="hint">Email recovery requires a secure reset service. No reset email can currently be sent. Password settings are separate from catalogue exports and record resets.</p>';
+securityPanel.innerHTML='<h2>Editing security</h2><p>Editing uses a password on this device. The initial password is 0000; change it using the button below. Local browser access can bypass this lock.</p><div class="actions"><button class="secondary" id="editSecuritySettings">Change password / recovery email</button><button class="secondary" id="emailReset" disabled>Email reset link</button></div><p class="hint" id="recoveryStatus" role="status">Checking email recovery…</p><p class="hint">Password settings are separate from catalogue exports and record resets.</p>';
 $('#manage').append(securityPanel);$('#editSecuritySettings').onclick=editSecuritySettings;
+$('#emailReset').onclick=async()=>{
+  $('#emailReset').disabled=true;
+  try{$('#recoveryStatus').textContent=await requestEmailReset()}
+  catch(error){$('#recoveryStatus').textContent=error.message}
+  finally{$('#emailReset').disabled=false}
+};
+initialiseEmailRecovery();
+// Pasted email links can change only the fragment of an already-open app tab.
+
+window.addEventListener('hashchange',()=>{
+  if(!location.hash.startsWith('#edit-reset='))return;
+  const fragment=location.hash;history.replaceState(null,'',location.pathname+location.search);openEmailReset(fragment);
+});
 
 // Persist local overrides before replacing the working collection.
 
