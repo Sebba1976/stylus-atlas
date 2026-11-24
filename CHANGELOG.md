@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.4 — Show current localhost app and item editing (2026-11-24)
+- Local development now bypasses offline caching and retires older Stylus Atlas localhost workers/caches, preserving all local user records and password settings. The development server serves a self-retiring worker so an older cached app can recover on reload. Hosted PWA offline support is retained.
+- Moved Edit this item directly below the selected item's title so it appears before long specifications and compatibility lists. Password entry remains in the editing form; settings remain under Data & import.
+- Clarified setup versus server startup and added regression tests for scoped cache cleanup, live assets and hosted offline registration. No data/schema migration or catalogue changes.
+
 ## 1.2.3 — PHP password-reset email support (2026-11-24)
 - Connected the existing local editing settings to an optional same-origin PHP `mail()` reset service. Added reset-email controls and browser-bound reset forms without changing catalogue records, CSV schemas or script loading.
 - Added private server storage, hashed 15-minute single-use tokens, atomic locking, origin/content-type checks, mail/header validation, bounded registration/mail/password requests, and authenticated recovery-email/password synchronization. Static/offline item editing remains available; enrolled credential changes require an online connection.

@@ -1,6 +1,8 @@
-# Stylus Atlas v1.2.3 — source-linked cross-reference edition
+# Stylus Atlas v1.2.4 — source-linked cross-reference edition
 
 ## Individual editing and password settings
+For local development, run **START-DEV.cmd** (or `npm start`) and keep the server running, then open `http://127.0.0.1:5173/`. **SETUP-WINDOWS.cmd checks setup and tests; it does not start the server.** Localhost uses live files rather than an offline cache. If a previously cached copy appears, reload the page (Ctrl+F5 once if necessary); do not clear site data, which contains your local records and password settings. The hosted HTTPS PWA still supports offline use.
+
 Select any item and choose **Edit this item**. Edit its identity, aliases, notes, specifications and provenance; the stable ID, existing compatibility links, source claims and additional metadata are preserved. Saves create local overrides using the existing storage/export model. The bundled catalogue is unchanged. Specifications use a JSON object so historical and unusual fields remain intact.
 
 The initial editing password is **0000**. **Data & import → Editing security → Change password / recovery email** changes the password or the initial recovery address, `contact@sebastiaan.com.au`, after checking the current password. Imports, record creation and removal of local overrides also require the password. Password settings are separate from record resets and catalogue exports; passwords are stored only as salted PBKDF2-HMAC-SHA-256 hashes (600,000 iterations). HTTPS or localhost and Web Crypto are required.

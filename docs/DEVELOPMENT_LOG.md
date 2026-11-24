@@ -1,5 +1,13 @@
 # Stylus Atlas development log
 
+## v1.2.4 — 24 November 2026
+
+Investigated the report that localhost showed no editor. The current source contained the editor, but nothing was listening on 127.0.0.1:5173; the visible app was consistent with an older offline cached copy. SETUP-WINDOWS.cmd only validates setup and does not launch the server. Changed app.js to bypass localhost offline registration and clean up only this app's worker/caches; scripts/dev-server.cjs serves a self-retiring localhost worker to refresh older cached pages. Production sw.js remains the offline PWA worker, with only its version advanced. Moved the existing Edit this item button directly below the item title. No catalogue, CSV schema, local record or password migration is required.
+
+Updated README and quickstart to distinguish setup from START-DEV.cmd/npm start. Cache recovery never clears localStorage or unrelated worker registrations/caches. The localhost server must stay running; the separately hosted HTTPS app retains offline support. Advanced the iteration once using version:next. Rollback: git revert this fix commit and restart/rebuild the corresponding server/app, preserving browser local data. No DOCX release record update or deployment was requested.
+
+Verification: all 17 npm run check tests passed with PHP available, npm run build passed, and git diff --check passed. An isolated Chrome test started with the pre-editor baseline cached by its old service worker, switched that origin to the current development server, and confirmed that a normal reload exposed the editor, removed only Stylus Atlas offline caches/registration, preserved a saved personal record and an unrelated cache, and displayed the password input. Confirmed the actual http://127.0.0.1:5173/app.js response reports APP_VERSION 1.2.4 with the Edit control and the development worker response contains cache-recovery logic. A server is now listening on port 5173. The user's existing browser tab still needs a reload; production hosting/installation was not exercised.
+
 ## v1.2.3 — 24 November 2026
 
 Added optional PHP mail-based editing-password recovery in response to the hosting clarification. Main files: app.js (recovery enrollment, mail requests, online settings synchronization, browser-bound reset forms), api/edit-recovery.php (private state, authenticated settings, expiring single-use tokens, rate limits and PHP mail), scripts/build-static.cjs (include endpoint). Updated version markers once through version:next, PHP hosting guidance, project map, README and changelog. Catalogue files, original sources and CSV schemas are unchanged; no catalogue migration is needed.

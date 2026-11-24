@@ -4,7 +4,7 @@
 1. Unzip the package to a permanent development directory, e.g. `C:\Projects\StylusAtlas`. Do NOT open/edit it inside the ZIP or public hosting folder.
 2. Double-click `SETUP-WINDOWS.cmd`. It checks Node.js >=20, Git, optionally GitHub CLI; offers winget installations, runs `npm install --ignore-scripts` (currently zero dependencies) and `npm run check`. If an installer changed PATH, reopen the terminal and retry.
 3. Open **the inner `stylus-atlas` folder** in VS Code. Install and sign in to the OpenAI Codex extension; review `AGENTS.md`.
-4. In VS Code Terminal -> New Terminal, run `npm start` (or `START-DEV.cmd`). Open `http://127.0.0.1:5173`. This address is solely for local development; deployment remains your own HTTPS web server.
+4. In VS Code Terminal -> New Terminal, run `npm start` (or `START-DEV.cmd`) and keep it running. **SETUP-WINDOWS.cmd does not start this server.** Open `http://127.0.0.1:5173`. This address is solely for local development; deployment remains your own HTTPS web server. Localhost reads live files and retires older Stylus Atlas offline caches without deleting user records. Reload an older tab, or use Ctrl+F5 once; do not clear browser site data.
 5. Run `npm run check` after changes; `npm run build` generates only production files in `dist/` for HTTPS hosting.
 
 ## GitHub setup
