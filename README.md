@@ -1,4 +1,9 @@
-# Stylus Atlas v1.2.4 — source-linked cross-reference edition
+# Stylus Atlas v1.2.5 — source-linked cross-reference edition
+
+## Tonearm research expansion
+The catalogue now contains **2,994 records, including 167 tonearms**. The November 2026 supplement adds 166 source-linked arms across 38 brands and 23 source-register groups, retaining all original records and relationships. Choose **Tonearms** in the catalogue or select an arm in **Arm matcher**; search by brand/model when the first-150 display cap applies. The matcher list includes every arm. Current exports include the new records; bundled v1.2 CSV/XLSX files remain historical snapshots.
+
+Technical fields include available geometry, effective mass, headshell/configuration basis, cartridge or combined pickup weight limits, bearings, materials and adjustments. Unknown masses stay blank. Total weight, bare-arm mass, axis-specific mass and adjustable ranges are distinguished. Published source conflicts remain visible. This is a substantial expansion, not an exhaustive worldwide catalogue. See the [research coverage and model-level sources](docs/TONEARM_RESEARCH_2026-11-24.md).
 
 ## Individual editing and password settings
 For local development, run **START-DEV.cmd** (or `npm start`) and keep the server running, then open `http://127.0.0.1:5173/`. **SETUP-WINDOWS.cmd checks setup and tests; it does not start the server.** Localhost uses live files rather than an offline cache. If a previously cached copy appears, reload the page (Ctrl+F5 once if necessary); do not clear site data, which contains your local records and password settings. The hosted HTTPS PWA still supports offline use.

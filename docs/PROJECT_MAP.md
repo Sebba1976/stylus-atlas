@@ -8,6 +8,7 @@
 | `data.js` | curated sources + core records | do not discard original data |
 | `catalogue-records.js` | large Stanfield historical extraction | **huge generated data**; search in place, don't read wholesale |
 | `research-additions.js` | v1.2 supplementary sources/records | preserve provenance/conflicts |
+| `docs/TONEARM_RESEARCH_2026-11-24.md` | tonearm coverage, mass/geometry caveats and model-level source audit | not a claim of exhaustive coverage |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | PWA offline shell/install metadata | bump cache version when deploying updates |
 | `stanfield_extracted_rows.json` | original extracted PDF rows | preserve raw extraction |
 | `stylus-atlas-records.csv` | snapshot export | large, generated; not editable source of truth |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.5 — Source-linked tonearm database expansion (2026-11-24)
+- Added 166 tonearms across 38 brands, including separate arm lengths/configurations, manufacturer-documented factory arms and historical models. Total: 2,994 records, 167 tonearms, 70 source-register entries; all 2,828 previous records and 4,399 directed links are preserved.
+- Added 23 technical source groups and model-level URLs/document pages, with manufacturer/archival confidence and visible conflicting claims. 92 new arms have nominal scalar effective mass; unknown, headshell-excluded, axis-specific and variable masses remain separate and are not invented for the calculator.
+- Added readable technical labels/units and generic document provenance for tonearm manuals. Preserved the script loading model, existing CSV schema/templates, local overrides, password controls and hosted offline support.
+- Added preservation, source integrity, geometry, mass-input, CSV round-trip and presentation tests, plus a model-level research audit. No claim of exhaustive worldwide coverage or newly verified cartridge fitments; historical CSV/XLSX snapshots remain unchanged.
+
 ## 1.2.4 — Show current localhost app and item editing (2026-11-24)
 - Local development now bypasses offline caching and retires older Stylus Atlas localhost workers/caches, preserving all local user records and password settings. The development server serves a self-retiring worker so an older cached app can recover on reload. Hosted PWA offline support is retained.
 - Moved Edit this item directly below the selected item's title so it appears before long specifications and compatibility lists. Password entry remains in the editing form; settings remain under Data & import.
