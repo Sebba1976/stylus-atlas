@@ -1,0 +1,23 @@
+# Local installation and generated output
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+Thumbs.db
+# Secrets/private data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+private/
+backups/
+*.local.json
+*personal-export*.json
+# Temporary editor data
+.vscode/*.local.json

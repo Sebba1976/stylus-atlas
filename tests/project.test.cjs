@@ -1,0 +1,8 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+test('PWA shell has installed manifest and service worker registration',()=>{assert.match(read('index.html'),/manifest\.webmanifest/);assert.match(read('app.js'),/serviceWorker\.register/);});
+test('source scripts referenced by HTML exist',()=>{const html=read('index.html');for(const m of html.matchAll(/<script[^>]+src=["']([^"']+)/g))assert.ok(fs.existsSync(path.join(root,m[1])),m[1]);});
+test('original catalogue and research source files exist',()=>{for(const file of ['data.js','catalogue-records.js','research-additions.js','stanfield_extracted_rows.json'])assert.ok(fs.existsSync(path.join(root,file)),file);});
+test('source data has unique ids and resolvable relationships',()=>{const ctx={window:{}};for(const f of ['data.js','catalogue-records.js','research-additions.js'])vm.runInNewContext(read(f),ctx,{timeout:10000,filename:f});const records=[...(ctx.window.ATLAS_RECORDS||[])];assert.ok(records.length>2000,`Expected >= 2000 records, got ${records.length}`);const ids=records.map(r=>r.id);assert.equal(ids.length,new Set(ids).size,'duplicate IDs');const set=new Set(ids);let bad=0;for(const r of records)for(const f of r.fit||[]){const id=typeof f==='string'?f:f.target;if(!set.has(id))bad++}assert.equal(bad,0,`Broken relations: ${bad}`);});
+test('existing CSV export features preserved',()=>{const app=read('app.js');for(const method of ['exportFiltered','exportCsv','exportLinks','sampleExport','blankLinks'])assert.ok(app.includes(method),method);});

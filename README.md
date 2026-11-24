@@ -1,0 +1,34 @@
+# Stylus Atlas v1.2 — source-linked cross-reference edition
+
+## Changes relative to v1.1
+Targeted revisions only: retained original app UI, Stanfield bulk extraction, source index, resonance matcher, offline/PWA shell, JSON import/export and local storage. Added a 100-record research supplement, 12 source-register entries and preservation of disputed historical claims. Total: 2,828 records, 4,399 explicit directed compatibility relationships, 47 reference sources. This does NOT constitute every global cartridge or stylus ever made.
+
+## What has been indexed
+- Earlier v1.1: historical Stanfield 2008 tables packaged with the 2026 publication. Rows extracted automatically from pages 20–119; original row-level JSON is retained (`stanfield_extracted_rows.json`).
+- New v1.2: AT-21S, AT-21X, AT-66 and their OEM and aftermarket replacement codes (AT21-5D, AT21-EL, AT66-7D, EVG PM2848D, Tonar 398-DS/398-DE, Tonar 6067-DS/729-DS, Analogis AN0122 and Soundring D507SR); selected EVG cross-reference rows; 1976 Audio-Technica catalogue-period cartridge data; first-page stock names from Goldring Stylus Australia. Only records individually researched were added. Manufacturer and supplier claims can conflict.
+- Added source references for Tonar, Pfanstiehl 1989, Voice of Music, DaCapo, Russell Industries, Goldring Stylus Australia and historical Lafayette. *Registering a source is not equivalent to extracting its full catalogue.*
+
+## Important AT-21S discrepancy
+A secondary transcription of the original AT21 documentation calls AT21S/AT21-5D a 0.5 mil spherical model; a 1976 Lafayette catalogue advertises an AT-21S with a nude Shibata diamond, 1–2 g, 2.7 mV and 5–45,000 Hz. These assertions conflict and require confirmation from the exact cartridge and its period documentation. The app retains both assertions under source claims; other specifications are deliberately not assumed. A spherical replacement must not be represented as reproducing any period Shibata performance.
+
+## How to use
+Unzip and upload **only the `stylus-atlas` folder contents** into a directory on an HTTPS server. Open the URL; install using browser PWA/Install App. Update all JS files and reload on the site (service worker cache changes from v1.1 to v1.2). Local user imports remain stored by the browser, not synchronised to other devices.
+
+## CSV/XLSX functionality
+Catalogue > Search > Export results CSV exports **all matching results**, not just the first 150 displayed.
+Any record > Export this record CSV exports one item.
+Data & import > Export all records CSV exports the whole indexed model table.
+Data & import > Export compatibility links CSV exports a relationship table with from_id, to_id, evidence level and source.
+Data & import > Blank records CSV and Blank links CSV download header-only data-entry templates.
+The ZIP also contains `Stylus_Atlas_Blank_Import_Template.xlsx`, `Stylus_Atlas_Full_Database_v1.2.xlsx`, and matching CSV files including the complete source register. Editable Records CSV re-imports via Data & import; `specs_json`, `fit_json`, `claims_json` preserve nested metadata. An imported item with an existing ID locally overrides that record; Reset removes overrides. Importing the separate Compatibility CSV alone is *not* supported: reconcile entries into the Records fit_json arrays or import JSON for linked updates.
+
+## Data quality and safety
+- “Listed” means a supplier reported the fit, not direct manufacturer or physical verification.
+- Historical turntable fitments may no longer apply after cartridge replacement.
+- 100 Hz compliance values are not 10 Hz equivalents, and the calculator uses an explicit estimated conversion.
+- We did not access Vinyl Engine restricted downloads or reproduce the full third-party copyrighted PDFs.
+- Source index completeness varies; the Pfanstiehl 1989 and Tonar/JICO external documents are registered but not fully extracted. Goldring Australia first page is partially represented; there are many further pages.
+- Supplier-listed tracking weights are cartridge/stylus variant specific and must not be generalized across the family.
+
+## Validation
+Node syntax checks passed for app.js, data.js, catalogue-records.js and research-additions.js. Database integrity check showed 0 duplicate IDs and 0 broken fit-target references. Automated spreadsheet generation completed. Headless Chromium graphical test could not run due to GPU initialization failure in the container; verify interactive behaviour on the production host.
