@@ -1,7 +1,7 @@
 (()=>{'use strict';
 // Application iteration displayed in the reference workbench.
 
-const APP_VERSION='1.2.5';
+const APP_VERSION='1.2.6';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], enc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localKey='stylus-atlas-local-v1';let imported=[];try{const x=JSON.parse(localStorage.getItem(localKey)||'[]');if(Array.isArray(x))imported=x}catch{}
 const getRecords=()=>{const by=new Map(window.ATLAS_RECORDS.map(r=>[r.id,r]));for(const r of imported)by.set(r.id,r);return [...by.values()]};let records=getRecords(),kind='all',active=null;

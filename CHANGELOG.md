@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.6 — Canonical GitHub repository and main workflow (2026-12-14)
+- Adopted https://github.com/Sebba1976/stylus-atlas as the main source-code repository, preserving the original local history and GitHub initial commit together on main.
+- Documented main-branch updates, explicit add/commit commands and localhost startup instructions for future change reports. Local archives and untracked exports remain outside the upload.
+- Advanced version metadata once; no catalogue, schema, local storage or application behaviour changes.
+
 ## 1.2.5 — Source-linked tonearm database expansion (2026-11-24)
 - Added 166 tonearms across 38 brands, including separate arm lengths/configurations, manufacturer-documented factory arms and historical models. Total: 2,994 records, 167 tonearms, 70 source-register entries; all 2,828 previous records and 4,399 directed links are preserved.
 - Added 23 technical source groups and model-level URLs/document pages, with manufacturer/archival confidence and visible conflicting claims. 92 new arms have nominal scalar effective mass; unknown, headshell-excluded, axis-specific and variable masses remain separate and are not invented for the calculator.

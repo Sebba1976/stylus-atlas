@@ -31,7 +31,8 @@ The user describes changes in natural language. Work directly in the currently o
 ## Version control and rollback
 - Before changes, `git status`; do not overwrite unrelated uncommitted edits. One focused change per commit, descriptive commit message. No automated force push or history rewriting.
 - Update `CHANGELOG.md` with each material change, and the DOCX development record at releases or when specifically requested. For releases, include changed files, tests, rollback instructions, version/tag and uncertainty.
-- Use feature branches for risky work. Roll back a published commit with `git revert`, not destructive reset. Back up user-created JSON/CSV separately before schema migrations.
+- The canonical source repository is https://github.com/Sebba1976/stylus-atlas. Continue work on `main` and identify that branch in every change report. If risky work needs temporary isolation, integrate the completed change into `main` before delivery.
+- Roll back a published commit with `git revert`, not destructive reset. Back up user-created JSON/CSV separately before schema migrations.
 - Treat `node_modules`, `dist`, backups, exports of private user records, tokens and `.env` as local only; never commit secrets.
 
 ## Commands
@@ -46,4 +47,5 @@ The user describes changes in natural language. Work directly in the currently o
 - Files changed (and why)
 - Verification results / untested items
 - Data/migration implications
-- Provide the needed git add and commit code at the end of each change
+- Provide the exact relevant-file `git add` and `git commit` commands at the end of each change, explicitly designating `main`.
+- Include startup steps after every change: run `npm start` or `START-DEV.cmd`, keep the server running, and open http://127.0.0.1:5173/. If already running, reload with Ctrl+F5.

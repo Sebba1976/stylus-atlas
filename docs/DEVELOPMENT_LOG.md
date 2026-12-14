@@ -1,5 +1,11 @@
 # Stylus Atlas development log
 
+## v1.2.6 — 14 December 2026
+
+Adopted https://github.com/Sebba1976/stylus-atlas as the canonical source repository on main, preserving both the complete local development history through v1.2.5 and the remote initial README commit. The initial remote title is represented by the existing full project README. Updated AGENTS.md and README with the main-branch workflow and required add/commit commands; retained localhost startup instructions. Updated changelog and synchronized version metadata once with version:next. No catalogue research, schema changes, record migration or deployment is involved; user archives and untracked exports stay local.
+
+Verification: npm run check passed all 22 tests, including PHP recovery tests; npm run build and git diff --check passed. Tracked-file credential-pattern checks found no matches. Publishing targets origin/main without force and retains both histories; upload status is verified against the remote after push. No DOCX release record is required for this repository workflow update. To undo the migration commit's content while preserving history, use git revert -m 1 on this merge commit; the repository remote and branch configuration are local Git settings and should remain pointed at origin/main.
+
 ## v1.2.5 — 24 November 2026
 
 Researched and appended 166 source-linked tonearm records across 38 brands and 23 source groups to research-additions.js, increasing the database from 2,828 to 2,994 records and from one to 167 tonearms. Preserved the original record/source arrays, IDs, 4,399 directed relationships and index.html script loading model. Sources include manufacturer pages/manuals, historical manufacturer sheets, public manufacturer-manual mirrors and the Kessler/Pisha Audio January 1980 geometry article hosted by Shure. PDF tables were extracted and representative historical/multi-column pages rendered and visually checked. Model-level URLs, document page locators, coverage limits and interpretation are in docs/TONEARM_RESEARCH_2026-11-24.md; third-party PDFs are not redistributed.

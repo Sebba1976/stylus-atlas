@@ -1,4 +1,9 @@
-# Stylus Atlas v1.2.5 — source-linked cross-reference edition
+# Stylus Atlas v1.2.6 — source-linked cross-reference edition
+
+## Source repository and development branch
+The main source-code repository is [Sebba1976/stylus-atlas](https://github.com/Sebba1976/stylus-atlas). Use branch **main** for ongoing updates. This folder is its working copy; the original local development history and GitHub initial commit are both preserved.
+
+After each update, review `git status`, stage only the relevant files, commit on `main`, and publish with `git push origin main`. Change reports include the exact `git add` and `git commit` commands. Local archives, private exports, dependencies and build output are not source uploads.
 
 ## Tonearm research expansion
 The catalogue now contains **2,994 records, including 167 tonearms**. The November 2026 supplement adds 166 source-linked arms across 38 brands and 23 source-register groups, retaining all original records and relationships. Choose **Tonearms** in the catalogue or select an arm in **Arm matcher**; search by brand/model when the first-150 display cap applies. The matcher list includes every arm. Current exports include the new records; bundled v1.2 CSV/XLSX files remain historical snapshots.
