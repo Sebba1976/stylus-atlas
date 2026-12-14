@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.7 — First beta release (2026-12-14)
+- Packaged the existing PWA as GitHub pre-release v1.2.7-beta.1 on main, with deployment guidance, SHA-256 checksum and a DOCX development-record supplement.
+- Retained all catalogue data, provenance, compatibility links, local storage and application behaviour. Only synchronized version markers and release documentation changed.
+- PHP reset email requires a configured PHP mail host; static hosting does not execute PHP. Production hosting, email delivery and installed-PWA upgrades remain unverified.
+
 ## 1.2.6 — Canonical GitHub repository and main workflow (2026-12-14)
 - Adopted https://github.com/Sebba1976/stylus-atlas as the main source-code repository, preserving the original local history and GitHub initial commit together on main.
 - Documented main-branch updates, explicit add/commit commands and localhost startup instructions for future change reports. Local archives and untracked exports remain outside the upload.

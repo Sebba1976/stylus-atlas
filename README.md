@@ -1,6 +1,8 @@
-# Stylus Atlas v1.2.6 — source-linked cross-reference edition
+# Stylus Atlas v1.2.7 — source-linked cross-reference edition
 
 ## Source repository and development branch
+The first beta is [v1.2.7-beta.1](https://github.com/Sebba1976/stylus-atlas/releases/tag/v1.2.7-beta.1), with application version 1.2.7. Download the PWA ZIP and checksum from the release; follow its RELEASE-NOTES.md for hosting and limitations. GitHub automatically provides source archives separately.
+
 The main source-code repository is [Sebba1976/stylus-atlas](https://github.com/Sebba1976/stylus-atlas). Use branch **main** for ongoing updates. This folder is its working copy; the original local development history and GitHub initial commit are both preserved.
 
 After each update, review `git status`, stage only the relevant files, commit on `main`, and publish with `git push origin main`. Change reports include the exact `git add` and `git commit` commands. Local archives, private exports, dependencies and build output are not source uploads.

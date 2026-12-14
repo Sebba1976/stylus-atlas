@@ -1,5 +1,11 @@
 # Stylus Atlas development log
 
+## v1.2.7 — First beta, 14 December 2026
+
+Release/tag: v1.2.7-beta.1 from main; application version 1.2.7. Package: Stylus-Atlas-v1.2.7-beta.1-PWA.zip plus SHA256SUMS.txt, published as a GitHub pre-release. GitHub supplies source archives for the tagged commit. Updated README, CHANGELOG, this log and synchronized package/lock, app.js, index.html and sw.js version markers. Added docs/releases/v1.2.7-beta.1.md and a versioned DOCX development-record supplement, retaining original local DOCX files untouched. No application logic, catalogue, provenance, schema or user-storage changes; no migration or live-site deployment.
+
+Verification: all 22 npm run check tests passed, including PHP recovery, and npm run build and git diff --check passed. The release ZIP is checked against each build asset by SHA-256 before upload; the release record is rendered and inspected separately. Rollback: redeploy the previous known-good build; revert this release commit with git revert to undo source changes without rewriting published history, then rebuild. Keep browser data and private PHP state; export personal records before manual storage changes. Do not move the published tag. Beta limitations include unverified production HTTPS/PWA upgrades and mail delivery; source conflicts and unknown tonearm specifications remain documented in the existing research audit.
+
 ## v1.2.6 — 14 December 2026
 
 Adopted https://github.com/Sebba1976/stylus-atlas as the canonical source repository on main, preserving both the complete local development history through v1.2.5 and the remote initial README commit. The initial remote title is represented by the existing full project README. Updated AGENTS.md and README with the main-branch workflow and required add/commit commands; retained localhost startup instructions. Updated changelog and synchronized version metadata once with version:next. No catalogue research, schema changes, record migration or deployment is involved; user archives and untracked exports stay local.
